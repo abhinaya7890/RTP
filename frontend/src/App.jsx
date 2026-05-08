@@ -5,12 +5,10 @@ import AddSkill from './pages/AddSkill';
 import LogProgress from './pages/LogProgress';
 import SkillMap from './pages/SkillMap';
 import Analytics from './pages/Analytics';
-import Explorer from './pages/Explorer';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Settings from './pages/Settings';
-import PathFinder from './pages/PathFinder';
-import Assessment from './pages/Assessment';
+import CareerExplorer from './pages/CareerExplorer';
 import Layout from './components/Layout';
 
 const ProtectedRoute = ({ component: Component, ...rest }) => {
@@ -42,9 +40,9 @@ const App = () => {
           <ProtectedRoute path="/log-progress" component={LogProgress} />
           <ProtectedRoute path="/skill-map" component={SkillMap} />
           <ProtectedRoute path="/analytics" component={Analytics} />
-          <ProtectedRoute path="/explorer" component={Explorer} />
-          <ProtectedRoute path="/path-finder" component={PathFinder} />
-          <ProtectedRoute path="/assessment" component={Assessment} />
+          <ProtectedRoute path="/explorer" component={CareerExplorer} />
+          <ProtectedRoute path="/path-finder" component={CareerExplorer} />
+          <ProtectedRoute path="/career-explorer" component={CareerExplorer} />
           <ProtectedRoute path="/settings" component={Settings} />
           
           <Redirect to="/" />
@@ -54,4 +52,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default App;

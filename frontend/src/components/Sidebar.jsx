@@ -10,7 +10,7 @@ import {
   Settings as SettingsIcon,
   LogOut,
   Sparkles,
-  Brain
+  Briefcase
 } from 'lucide-react';
 
 const Sidebar = () => {
@@ -20,9 +20,8 @@ const Sidebar = () => {
   const menuItems = [
     { name: 'Dashboard', path: '/', icon: HomeIcon },
     { name: 'Skill Map', path: '/skill-map', icon: Map },
-    { name: 'Explorer', path: '/explorer', icon: Compass },
     { name: 'Path Finder', path: '/path-finder', icon: Sparkles },
-    { name: 'Assessment', path: '/assessment', icon: Brain },
+    { name: 'Career Explorer', path: '/career-explorer', icon: Briefcase },
     { name: 'Analytics', path: '/analytics', icon: BarChart2 },
     { name: 'Log Progress', path: '/log-progress', icon: History },
   ];

@@ -21,7 +21,13 @@ const Login = () => {
       const { signInWithEmailAndPassword } = await import('firebase/auth');
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const token = await userCredential.user.getIdToken();
+      const userData = {
+        uid: userCredential.user.uid,
+        email: userCredential.user.email,
+        displayName: userCredential.user.displayName || userCredential.user.email.split('@')[0],
+      };
       localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(userData));
       setIsLoggedIn(true);
       history.push('/');
     } catch (err) {
@@ -39,7 +45,13 @@ const Login = () => {
       const { signInWithPopup } = await import('firebase/auth');
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
+      const userData = {
+        uid: result.user.uid,
+        email: result.user.email,
+        displayName: result.user.displayName || result.user.email.split('@')[0],
+      };
       localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(userData));
       setIsLoggedIn(true);
       history.push('/');
     } catch (err) {
@@ -51,7 +63,13 @@ const Login = () => {
 
   // Quick dev bypass - remove after setting up Firebase
   const handleDevLogin = () => {
+    const userData = {
+      uid: 'dev-user',
+      email: 'dev@example.com',
+      displayName: 'Dev User',
+    };
     localStorage.setItem('token', 'dev-mode-token');
+    localStorage.setItem('user', JSON.stringify(userData));
     setIsLoggedIn(true);
     history.push('/');
   };

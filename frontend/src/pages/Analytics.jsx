@@ -1,30 +1,67 @@
-import React from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
 } from 'recharts';
 import { motion } from 'framer-motion';
 import { Download, Calendar, Filter } from 'lucide-react';
-
-const categoryData = [
-  { name: 'Frontend', value: 400 },
-  { name: 'Backend', value: 300 },
-  { name: 'DevOps', value: 200 },
-  { name: 'Design', value: 100 },
-];
+import { AuthContext } from '../context/AuthContext';
 
 const COLORS = ['#58a6ff', '#bc8cff', '#3fb950', '#f7df1e'];
 
-const skillLevels = [
-  { subject: 'React', A: 120, fullMark: 150 },
-  { subject: 'Node.js', A: 98, fullMark: 150 },
-  { subject: 'Python', A: 86, fullMark: 150 },
-  { subject: 'SQL', A: 99, fullMark: 150 },
-  { subject: 'Docker', A: 85, fullMark: 150 },
-  { subject: 'Figma', A: 65, fullMark: 150 },
-];
+const CATEGORIES = ['Analytical Thinking', 'Structured Planning', 'Problem Solving', 'Communication', 'Technical Ability'];
+
+const loadProgressEntries = (user) => {
+  if (!user) return [];
+  const key = `skillmapProgressEntries_${user.uid}`;
+  try {
+    const stored = localStorage.getItem(key);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
+const computeCategoryData = (entries) => {
+  const categoryHours = {};
+  entries.forEach(entry => {
+    categoryHours[entry.category] = (categoryHours[entry.category] || 0) + parseFloat(entry.hours || 0);
+  });
+  return Object.entries(categoryHours).map(([name, value]) => ({ name, value }));
+};
+
+const computeSkillLevels = (entries) => {
+  const categoryHours = {};
+  entries.forEach(entry => {
+    categoryHours[entry.category] = (categoryHours[entry.category] || 0) + parseFloat(entry.hours || 0);
+  });
+  const maxHours = Math.max(...Object.values(categoryHours), 1);
+  return CATEGORIES.map(subject => ({
+    subject,
+    A: Math.min((categoryHours[subject] || 0) / maxHours * 150, 150),
+    fullMark: 150,
+  }));
+};
 
 const Analytics = () => {
+  const { user } = useContext(AuthContext);
+  const [progressEntries, setProgressEntries] = useState([]);
+
+  useEffect(() => {
+    const entries = loadProgressEntries(user);
+    setProgressEntries(entries);
+
+    const handleUpdate = () => {
+      const updatedEntries = loadProgressEntries(user);
+      setProgressEntries(updatedEntries);
+    };
+
+    window.addEventListener('progress-update', handleUpdate);
+    return () => window.removeEventListener('progress-update', handleUpdate);
+  }, [user]);
+
+  const categoryData = computeCategoryData(progressEntries);
+  const skillLevels = computeSkillLevels(progressEntries);
   return (
     <div className="analytics-page">
       <header style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

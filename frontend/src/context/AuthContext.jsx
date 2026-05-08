@@ -9,14 +9,17 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     // Check if user is already logged in on mount
     const token = localStorage.getItem('token');
-    if (token) {
+    const storedUser = localStorage.getItem('user');
+    if (token && storedUser) {
+      setUser(JSON.parse(storedUser));
       setIsLoggedIn(true);
     }
   }, []);
 
   const logout = () => {
     localStorage.removeItem('token');
-    localStorage.clear();
+    localStorage.removeItem('user');
+    localStorage.clear(); // Clear all user-specific data
     setUser(null);
     setIsLoggedIn(false);
     window.location.href = '/login';
