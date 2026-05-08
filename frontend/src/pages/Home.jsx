@@ -55,7 +55,7 @@ import Leaderboard from '../components/Leaderboard';
 import { AuthContext } from '../context/AuthContext';
 
 const Home = () => {
-  const { isLoggedIn, logout } = useContext(AuthContext);
+  const { isLoggedIn, logout, setupComplete } = useContext(AuthContext);
   const history = useHistory();
 
   return (
@@ -113,6 +113,26 @@ const Home = () => {
           </button>
         </div>
       </header>
+
+      {!setupComplete && (
+        <div className="card glass" style={{ marginBottom: '2rem', padding: '2rem', borderLeft: '4px solid var(--accent-blue)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.9rem' }}>Personalize your learning experience</h2>
+              <p style={{ color: 'var(--text-secondary)', marginTop: '0.75rem', maxWidth: '680px' }}>
+                Select your strongest competencies, interests, and existing skills to tailor career recommendations and analytics.
+              </p>
+            </div>
+            <button
+              onClick={() => history.push('/setup')}
+              className="btn btn-primary"
+              style={{ padding: '0.95rem 1.5rem', borderRadius: '14px', fontWeight: 700 }}
+            >
+              Start Setup
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="dashboard-grid">
         <StatCard title="Active Skills" value="24" icon={BookOpen} color="rgba(0, 112, 243, 0.2)" />

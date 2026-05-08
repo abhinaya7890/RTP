@@ -22,12 +22,19 @@ const loadProgressEntries = (user) => {
   }
 };
 
-const computeCategoryData = (entries) => {
-  const categoryHours = {};
-  entries.forEach(entry => {
-    categoryHours[entry.category] = (categoryHours[entry.category] || 0) + parseFloat(entry.hours || 0);
-  });
-  return Object.entries(categoryHours).map(([name, value]) => ({ name, value }));
+const computeCategoryData = (entries, radarValues = {}) => {
+  if (entries.length > 0) {
+    const categoryHours = {};
+    entries.forEach(entry => {
+      categoryHours[entry.category] = (categoryHours[entry.category] || 0) + parseFloat(entry.hours || 0);
+    });
+    return Object.entries(categoryHours).map(([name, value]) => ({ name, value }));
+  }
+
+  return CATEGORIES.map((name) => ({
+    name,
+    value: radarValues[name] || 5,
+  }));
 };
 
 const computeSkillLevels = (entries) => {
@@ -43,8 +50,15 @@ const computeSkillLevels = (entries) => {
   }));
 };
 
+const computeRadarFromSettings = (radarValues = {}) =>
+  CATEGORIES.map(subject => ({
+    subject,
+    A: Math.min(Math.max(radarValues[subject] || 10, 10), 150),
+    fullMark: 150,
+  }));
+
 const Analytics = () => {
-  const { user } = useContext(AuthContext);
+  const { user, userSettings } = useContext(AuthContext);
   const [progressEntries, setProgressEntries] = useState([]);
 
   useEffect(() => {
@@ -60,8 +74,10 @@ const Analytics = () => {
     return () => window.removeEventListener('progress-update', handleUpdate);
   }, [user]);
 
-  const categoryData = computeCategoryData(progressEntries);
-  const skillLevels = computeSkillLevels(progressEntries);
+  const categoryData = computeCategoryData(progressEntries, userSettings?.radarValues);
+  const skillLevels = progressEntries.length > 0
+    ? computeSkillLevels(progressEntries)
+    : computeRadarFromSettings(userSettings?.radarValues);
   return (
     <div className="analytics-page">
       <header style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

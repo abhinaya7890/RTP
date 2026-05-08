@@ -10,7 +10,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const history = useHistory();
-  const { setIsLoggedIn } = useContext(AuthContext);
+  const { setIsLoggedIn, setUser } = useContext(AuthContext);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -28,6 +28,7 @@ const Login = () => {
       };
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(userData));
+      setUser(userData);
       setIsLoggedIn(true);
       history.push('/');
     } catch (err) {
@@ -52,6 +53,7 @@ const Login = () => {
       };
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(userData));
+      setUser(userData);
       setIsLoggedIn(true);
       history.push('/');
     } catch (err) {
@@ -70,6 +72,7 @@ const Login = () => {
     };
     localStorage.setItem('token', 'dev-mode-token');
     localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
     setIsLoggedIn(true);
     history.push('/');
   };

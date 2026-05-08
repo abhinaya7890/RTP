@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext, useMemo } from 'react';
 import { Compass, BarChart2, Database, Users, LayoutGrid, PenTool } from 'lucide-react';
+import { AuthContext } from '../context/AuthContext';
 
 const CAREER_ROLES = [
   {
@@ -64,7 +65,48 @@ const CAREER_ROLES = [
   },
 ];
 
+const TRAIT_KEYWORDS = {
+  'Analytical Thinking': ['analysis', 'data', 'insights', 'modeling', 'dashboard'],
+  'Structured Planning': ['process', 'planning', 'roadmap', 'coordination', 'optimization'],
+  'Problem Solving': ['problem', 'solve', 'optimize', 'logic', 'reporting'],
+  Communication: ['communication', 'stakeholder', 'research', 'customer', 'collaboration'],
+  'Technical Ability': ['technical', 'python', 'sql', 'automation', 'crm', 'design'],
+};
+
+const scoreRole = (role, settings) => {
+  if (!settings) return 0;
+  let score = 0;
+  const strengths = settings.strengths || [];
+  const interests = settings.interests || [];
+  const skills = settings.skills || [];
+
+  strengths.forEach((strength) => {
+    const keywords = TRAIT_KEYWORDS[strength] || [];
+    const text = `${role.title} ${role.description} ${role.competencies.join(' ')} ${role.skills.join(' ')}`.toLowerCase();
+    if (keywords.some((keyword) => text.includes(keyword))) score += 15;
+  });
+
+  interests.forEach((interest) => {
+    if (role.description.toLowerCase().includes(interest.toLowerCase()) || role.title.toLowerCase().includes(interest.toLowerCase())) {
+      score += 10;
+    }
+  });
+
+  skills.forEach((skill) => {
+    if (role.skills.includes(skill)) score += 12;
+  });
+
+  return score;
+};
+
 const CareerExplorer = () => {
+  const { userSettings } = useContext(AuthContext);
+  const sortedRoles = useMemo(() => {
+    return [...CAREER_ROLES]
+      .map((role) => ({ ...role, score: scoreRole(role, userSettings) }))
+      .sort((a, b) => b.score - a.score);
+  }, [userSettings]);
+
   return (
     <div>
       <header style={{ marginBottom: '2.5rem' }}>
@@ -82,13 +124,20 @@ const CareerExplorer = () => {
       </header>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
-        {CAREER_ROLES.map(role => {
+        {sortedRoles.map(role => {
           const Icon = role.icon;
           return (
             <div key={role.title} className="card glass" style={{ padding: '2rem', borderTop: `4px solid ${role.color}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1.25rem' }}>
                 <div>
-                  <h2 style={{ fontSize: '1.6rem', marginBottom: '0.75rem' }}>{role.title}</h2>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                    <h2 style={{ fontSize: '1.6rem', margin: 0 }}>{role.title}</h2>
+                    {role.score > 0 && (
+                      <span style={{ padding: '0.35rem 0.75rem', borderRadius: '999px', background: 'rgba(59, 130, 246, 0.18)', color: '#60a5fa', fontSize: '0.75rem', fontWeight: 700 }}>
+                        Recommended
+                      </span>
+                    )}
+                  </div>
                   <p style={{ color: 'var(--text-secondary)', lineHeight: 1.8 }}>{role.description}</p>
                 </div>
                 <div style={{ width: '52px', height: '52px', borderRadius: '18px', background: `${role.color}22`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
